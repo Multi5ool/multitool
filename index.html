@@ -14,27 +14,93 @@
         <span class="logo-icon">⚡</span>
         <div>
           <h1>MultiTool</h1>
-          <span class="version-badge">v1.0</span>
+          <span class="version-badge">v2.0</span>
         </div>
       </div>
 
       <nav class="nav-menu">
-        <button class="nav-btn active" data-tab="player">🎵 Аудиоплеер</button>
+        <button class="nav-btn" data-tab="player">🎵 Аудиоплеер</button>
         <button class="nav-btn" data-tab="notes">📝 Блокнот</button>
             <button class="nav-btn" data-tab="clock">🌍 Часы и Пояса</button>
         <button class="nav-btn" data-tab="timers">⏱️ Таймер и Секундомер</button>
         <button class="nav-btn" data-tab="todos">✅ Задачи</button>
         <button class="nav-btn" data-tab="calc">🧮 Калькулятор</button>
+        <button class="nav-btn" data-tab="tetris">🧱 Тетрис</button>
+        <button class="nav-btn" data-tab="security">🛡️ Проверка файлов</button>
+      
       </nav>
-      <div class="sidebar-footer">
-        <p>Готово к обновлениям</p>
+            <div class="sidebar-footer">
+        <span style="display:block; margin-bottom:8px;">🎨 Цветовая тема:</span>
+        <div class="theme-picker">
+          <button class="theme-dot active" data-theme="purple" style="background:#6c5ce7" title="Неон"></button>
+          <button class="theme-dot" data-theme="emerald" style="background:#00b894" title="Изумруд"></button>
+          <button class="theme-dot" data-theme="crimson" style="background:#ff4757" title="Закат"></button>
+          <button class="theme-dot" data-theme="amber" style="background:#f39c12" title="Янтарь"></button>
+        </div>
       </div>
     </aside>
 
     <!-- Основная рабочая область -->
     <main class="main-content">
+          <!-- ВКЛАДКА 0: ГЛАВНАЯ (DASHBOARD) -->
+      <section id="tab-home" class="tab-section active">
+        <div class="hero-banner">
+          <div>
+            <h2>Добро пожаловать в MultiTool ⚡</h2>
+            <p>Твой личный комбайн утилит, музыки и мини-игр — всё в одном месте</p>
+          </div>
+          <div class="hero-clock">
+            <span id="dashTime">--:--</span>
+            <small id="dashDate">Украина</small>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom:14px; font-size:16px; color:var(--text-muted);">Быстрый запуск инструментов</h3>
+        <div class="dashboard-grid">
+          <div class="dash-card" onclick="openTab('player')">
+            <span class="dash-icon">🎵</span>
+            <h4>Аудиоплеер</h4>
+            <p id="dashTrack">Нажми, чтобы включить трек</p>
+          </div>
+          <div class="dash-card" onclick="openTab('notes')">
+            <span class="dash-icon">📝</span>
+            <h4>Блокнот</h4>
+            <p>Заметки с автосохранением</p>
+          </div>
+          <div class="dash-card" onclick="openTab('clock')">
+            <span class="dash-icon">🌍</span>
+            <h4>Мировое время</h4>
+            <p>Украина, Европа, США, Япония</p>
+          </div>
+          <div class="dash-card" onclick="openTab('timers')">
+            <span class="dash-icon">⏱️</span>
+            <h4>Таймер & Секундомер</h4>
+            <p>Контроль времени и перерывов</p>
+          </div>
+          <div class="dash-card" onclick="openTab('todos')">
+            <span class="dash-icon">✅</span>
+            <h4>Задачи</h4>
+            <p id="dashTodos">Активных задач: 0</p>
+          </div>
+          <div class="dash-card" onclick="openTab('calc')">
+            <span class="dash-icon">🧮</span>
+            <h4>Калькулятор</h4>
+            <p>Быстрые расчёты с клавиатуры</p>
+          </div>
+          <div class="dash-card" onclick="openTab('tetris')">
+            <span class="dash-icon">🧱</span>
+            <h4>Тетрис</h4>
+            <p>Классика для отдыха</p>
+          </div>
+          <div class="dash-card" onclick="openTab('security')">
+            <span class="dash-icon">🛡️</span>
+            <h4>Проверка файлов</h4>
+            <p>Анализ расширений и SHA-256</p>
+          </div>
+        </div>
+      </section>
       <!-- ВКЛАДКА 1: АУДИОПЛЕЕР -->
-      <section id="tab-player" class="tab-section active">
+      <section id="tab-player" class="tab-section">
         <header class="section-header">
           <h2>Аудиоплеер & Speed Control</h2>
           <label class="upload-btn">
@@ -229,6 +295,67 @@
             <button class="calc-btn" data-val=".">.</button>
             <button class="calc-btn eq" data-action="equals">=</button>
           </div>
+        </div>
+      </section>
+            <!-- ВКЛАДКА 7: ТЕТРИС -->
+      <section id="tab-tetris" class="tab-section">
+        <header class="section-header">
+          <h2>Тетрис</h2>
+          <button id="tetrisStartBtn" class="action-btn primary">▶ Новая игра</button>
+        </header>
+
+        <div class="tetris-layout">
+          <canvas id="tetrisCanvas" width="240" height="480"></canvas>
+          <div class="tetris-side">
+            <div class="tool-card">
+              <p class="city-name">Очки</p>
+              <div class="city-time" id="tetrisScore">0</div>
+            </div>
+            <div class="tool-card">
+              <p class="city-name">Линии</p>
+              <div class="city-time" id="tetrisLines">0</div>
+            </div>
+            <div class="tool-card" style="font-size:13px; color:var(--text-muted); line-height:1.6;">
+              <strong>Управление:</strong><br>
+              ◀ ▶ — двигать<br>
+              ▲ — повернуть<br>
+              ▼ — ускорить
+            </div>
+            <div class="tetris-mobile-ctrls">
+              <button class="calc-btn" id="tLeft">◀</button>
+              <button class="calc-btn" id="tRotate">↻</button>
+              <button class="calc-btn" id="tRight">▶</button>
+              <button class="calc-btn zero" id="tDown" style="grid-column: span 3;">▼ Вниз</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+           <!-- ВКЛАДКА 8: ПРОВЕРКА ФАЙЛОВ -->
+      <section id="tab-security" class="tab-section">
+        <header class="section-header">
+          <h2>Локальный анализатор файлов</h2>
+        </header>
+
+        <div class="player-card" id="secDropZone" style="text-align:center; padding:36px;">
+          <div style="font-size:42px; margin-bottom:10px;">🛡️</div>
+          <h3>Выбери или перетащи файл для проверки</h3>
+          <p style="color:var(--text-muted); font-size:14px; margin:8px 0 18px;">
+            Локальная проверка типа файла, скрытых двойных расширений и расчёт SHA-256 отпечатка
+          </p>
+          <label class="upload-btn">
+            Выбрать файл
+            <input type="file" id="secFileInput" hidden>
+          </label>
+        </div>
+
+        <div id="secResultBox" class="tool-card" style="display:none;">
+          <h3 id="secFileName" style="margin-bottom:10px;">Имя файла</h3>
+          <p id="secRiskBadge" style="margin-bottom:12px; font-weight:600;"></p>
+          <div style="background:var(--bg-dark); padding:12px; border-radius:10px; font-family:monospace; font-size:13px; word-break:break-all; margin-bottom:16px;">
+            SHA-256: <span id="secHashValue">вычисление...</span>
+          </div>
+          <button id="copyHashBtn" class="action-btn primary">📋 Скопировать SHA-256</button>
         </div>
       </section>
     </main>

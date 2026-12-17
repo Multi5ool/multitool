@@ -2,13 +2,13 @@
 const navBtns = document.querySelectorAll('.nav-btn');
 const tabSections = document.querySelectorAll('.tab-section');
 
+function openTab(tabName) {
+  navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  tabSections.forEach(s => s.classList.toggle('active', s.id === `tab-${tabName}`));
+}
+
 navBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    navBtns.forEach(b => b.classList.remove('active'));
-    tabSections.forEach(s => s.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-  });
+  btn.addEventListener('click', () => openTab(btn.dataset.tab));
 });
 
 // === 2. АУДИОПЛЕЕР ===
@@ -26,15 +26,14 @@ const durationEl = document.getElementById('duration');
 const volumeBar = document.getElementById('volumeBar');
 const speedSlider = document.getElementById('speedSlider');
 const speedValue = document.getElementById('speedValue');
-const presetBtns = document.querySelectorAll('.preset-btn');
+const presetBtns = document.querySelectorAll('.preset-btn[data-speed]');
 const nightcoreToggle = document.getElementById('nightcoreToggle');
 const playlistEl = document.getElementById('playlist');
 const playlistCount = document.getElementById('playlistCount');
 
 let tracks = [];
 let currentTrackIndex = -1;
-
-audio.volume = 0.8;
+if (audio) audio.volume = 0.8;
 
 function formatTime(sec) {
   if (isNaN(sec)) return '0:00';
@@ -46,24 +45,16 @@ function formatTime(sec) {
 function addFiles(files) {
   const audioFiles = Array.from(files).filter(f => f.type.startsWith('audio/'));
   if (!audioFiles.length) return;
-
   audioFiles.forEach(file => {
-    tracks.push({
-      name: file.name.replace(/\.[^/.]+$/, ''),
-      url: URL.createObjectURL(file)
-    });
+    tracks.push({ name: file.name.replace(/\.[^/.]+$/, ''), url: URL.createObjectURL(file) });
   });
-
   renderPlaylist();
-  if (currentTrackIndex === -1) {
-    loadTrack(0, true);
-  }
+  if (currentTrackIndex === -1) loadTrack(0, true);
 }
 
 function renderPlaylist() {
   playlistEl.innerHTML = '';
   playlistCount.textContent = tracks.length;
-
   tracks.forEach((track, idx) => {
     const li = document.createElement('li');
     li.textContent = `${idx + 1}. ${track.name}`;
@@ -78,7 +69,6 @@ function applySpeedAndPitch() {
   audio.playbackRate = rate;
   audio.preservesPitch = !nightcoreToggle.checked;
   speedValue.textContent = `${rate.toFixed(2)}x`;
-
   presetBtns.forEach(btn => {
     btn.classList.toggle('active', parseFloat(btn.dataset.speed) === rate);
   });
@@ -92,7 +82,7 @@ function loadTrack(index, autoplay = false) {
   trackStatus.textContent = 'Готово к воспроизведению';
   applySpeedAndPitch();
   renderPlaylist();
-
+  updateDashboard();
   if (autoplay) {
     audio.play();
     playPauseBtn.textContent = '⏸';
@@ -101,17 +91,9 @@ function loadTrack(index, autoplay = false) {
 }
 
 audioInput.addEventListener('change', e => addFiles(e.target.files));
-
-dropZone.addEventListener('dragover', e => {
-  e.preventDefault();
-  dropZone.classList.add('dragover');
-});
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-dropZone.addEventListener('drop', e => {
-  e.preventDefault();
-  dropZone.classList.remove('dragover');
-  addFiles(e.dataTransfer.files);
-});
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('dragover'); addFiles(e.dataTransfer.files); });
 
 playPauseBtn.addEventListener('click', () => {
   if (!tracks.length) return;
@@ -126,18 +108,8 @@ playPauseBtn.addEventListener('click', () => {
   }
 });
 
-prevBtn.addEventListener('click', () => {
-  if (!tracks.length) return;
-  const prev = (currentTrackIndex - 1 + tracks.length) % tracks.length;
-  loadTrack(prev, true);
-});
-
-nextBtn.addEventListener('click', () => {
-  if (!tracks.length) return;
-  const next = (currentTrackIndex + 1) % tracks.length;
-  loadTrack(next, true);
-});
-
+prevBtn.addEventListener('click', () => { if (tracks.length) loadTrack((currentTrackIndex - 1 + tracks.length) % tracks.length, true); });
+nextBtn.addEventListener('click', () => { if (tracks.length) loadTrack((currentTrackIndex + 1) % tracks.length, true); });
 audio.addEventListener('ended', () => nextBtn.click());
 
 audio.addEventListener('timeupdate', () => {
@@ -147,24 +119,11 @@ audio.addEventListener('timeupdate', () => {
   durationEl.textContent = formatTime(audio.duration);
 });
 
-seekBar.addEventListener('input', () => {
-  if (!audio.duration) return;
-  audio.currentTime = (seekBar.value / 100) * audio.duration;
-});
-
-volumeBar.addEventListener('input', () => {
-  audio.volume = volumeBar.value;
-});
-
+seekBar.addEventListener('input', () => { if (audio.duration) audio.currentTime = (seekBar.value / 100) * audio.duration; });
+volumeBar.addEventListener('input', () => { audio.volume = volumeBar.value; });
 speedSlider.addEventListener('input', applySpeedAndPitch);
 nightcoreToggle.addEventListener('change', applySpeedAndPitch);
-
-presetBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    speedSlider.value = btn.dataset.speed;
-    applySpeedAndPitch();
-  });
-});
+presetBtns.forEach(btn => btn.addEventListener('click', () => { speedSlider.value = btn.dataset.speed; applySpeedAndPitch(); }));
 
 // === 3. БЛОКНОТ ===
 const notepadArea = document.getElementById('notepadArea');
@@ -178,15 +137,10 @@ notepadArea.value = localStorage.getItem('multitool_notes') || '';
 function updateNoteStats() {
   const text = notepadArea.value;
   charCount.textContent = `Символов: ${text.length}`;
-  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-  wordCount.textContent = `Слов: ${words}`;
+  wordCount.textContent = `Слов: ${text.trim() ? text.trim().split(/\s+/).length : 0}`;
 }
 
-notepadArea.addEventListener('input', () => {
-  localStorage.setItem('multitool_notes', notepadArea.value);
-  updateNoteStats();
-});
-
+notepadArea.addEventListener('input', () => { localStorage.setItem('multitool_notes', notepadArea.value); updateNoteStats(); });
 downloadNoteBtn.addEventListener('click', () => {
   const blob = new Blob([notepadArea.value], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
@@ -194,7 +148,6 @@ downloadNoteBtn.addEventListener('click', () => {
   a.download = 'MultiTool_Note.txt';
   a.click();
 });
-
 clearNoteBtn.addEventListener('click', () => {
   if (confirm('Очистить весь текст в блокноте?')) {
     notepadArea.value = '';
@@ -202,90 +155,9 @@ clearNoteBtn.addEventListener('click', () => {
     updateNoteStats();
   }
 });
-
 updateNoteStats();
 
-// === 4. СЕКУНДОМЕР И ЗАДАЧИ ===
-let swInterval = null;
-let swElapsed = 0;
-const swDisplay = document.getElementById('stopwatchDisplay');
-const swStartBtn = document.getElementById('swStartBtn');
-const swResetBtn = document.getElementById('swResetBtn');
-
-function renderStopwatch() {
-  const totalTenths = Math.floor(swElapsed / 100);
-  const tenths = totalTenths % 10;
-  const totalSec = Math.floor(totalTenths / 10);
-  const secs = (totalSec % 60).toString().padStart(2, '0');
-  const mins = Math.floor(totalSec / 60).toString().padStart(2, '0');
-  swDisplay.textContent = `${mins}:${secs}.${tenths}`;
-}
-
-swStartBtn.addEventListener('click', () => {
-  if (swInterval) {
-    clearInterval(swInterval);
-    swInterval = null;
-    swStartBtn.textContent = 'Старт';
-  } else {
-    const startTime = Date.now() - swElapsed;
-    swInterval = setInterval(() => {
-      swElapsed = Date.now() - startTime;
-      renderStopwatch();
-    }, 100);
-    swStartBtn.textContent = 'Пауза';
-  }
-});
-
-swResetBtn.addEventListener('click', () => {
-  clearInterval(swInterval);
-  swInterval = null;
-  swElapsed = 0;
-  swStartBtn.textContent = 'Старт';
-  renderStopwatch();
-});
-
-const todoInput = document.getElementById('todoInput');
-const addTodoBtn = document.getElementById('addTodoBtn');
-const todoList = document.getElementById('todoList');
-let todos = JSON.parse(localStorage.getItem('multitool_todos') || '[]');
-
-function renderTodos() {
-  todoList.innerHTML = '';
-  todos.forEach((todo, i) => {
-    const li = document.createElement('li');
-    if (todo.done) li.classList.add('done');
-    li.innerHTML = `<span>${todo.text}</span><small>✕</small>`;
-    li.querySelector('span').addEventListener('click', () => {
-      todos[i].done = !todos[i].done;
-      saveTodos();
-    });
-    li.querySelector('small').addEventListener('click', () => {
-      todos.splice(i, 1);
-      saveTodos();
-    });
-    todoList.appendChild(li);
-  });
-}
-
-function saveTodos() {
-  localStorage.setItem('multitool_todos', JSON.stringify(todos));
-  renderTodos();
-}
-
-addTodoBtn.addEventListener('click', () => {
-  const text = todoInput.value.trim();
-  if (!text) return;
-  todos.push({ text, done: false });
-  todoInput.value = '';
-  saveTodos();
-});
-
-todoInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter') addTodoBtn.click();
-});
-
-renderTodos();
-// === ОБНОВЛЕНИЕ v1.1: ЧАСЫ, ТАЙМЕР И КАЛЬКУЛЯТОР ===
+// === 4. ЧАСЫ И МИРОВОЕ ВРЕМЯ ===
 function updateClocks() {
   const now = new Date();
   const timeFmt = tz => new Intl.DateTimeFormat('ru-RU', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(now);
@@ -301,7 +173,7 @@ function updateClocks() {
 setInterval(updateClocks, 1000);
 updateClocks();
 
-// Таймер
+// === 5. ТАЙМЕР И СЕКУНДОМЕР ===
 let tmSeconds = 300;
 let tmInterval = null;
 const tmDisplay = document.getElementById('timerDisplay');
@@ -352,7 +224,72 @@ tmResetBtn.addEventListener('click', () => {
   renderTimer();
 });
 
-// Калькулятор
+let swInterval = null;
+let swElapsed = 0;
+const swDisplay = document.getElementById('stopwatchDisplay');
+const swStartBtn = document.getElementById('swStartBtn');
+const swResetBtn = document.getElementById('swResetBtn');
+
+function renderStopwatch() {
+  const totalTenths = Math.floor(swElapsed / 100);
+  const tenths = totalTenths % 10;
+  const totalSec = Math.floor(totalTenths / 10);
+  const secs = (totalSec % 60).toString().padStart(2, '0');
+  const mins = Math.floor(totalSec / 60).toString().padStart(2, '0');
+  swDisplay.textContent = `${mins}:${secs}.${tenths}`;
+}
+
+swStartBtn.addEventListener('click', () => {
+  if (swInterval) {
+    clearInterval(swInterval);
+    swInterval = null;
+    swStartBtn.textContent = 'Старт';
+  } else {
+    const startTime = Date.now() - swElapsed;
+    swInterval = setInterval(() => { swElapsed = Date.now() - startTime; renderStopwatch(); }, 100);
+    swStartBtn.textContent = 'Пауза';
+  }
+});
+
+swResetBtn.addEventListener('click', () => {
+  clearInterval(swInterval);
+  swInterval = null;
+  swElapsed = 0;
+  swStartBtn.textContent = 'Старт';
+  renderStopwatch();
+});
+
+// === 6. ЗАДАЧИ ===
+const todoInput = document.getElementById('todoInput');
+const addTodoBtn = document.getElementById('addTodoBtn');
+const todoList = document.getElementById('todoList');
+let todos = JSON.parse(localStorage.getItem('multitool_todos') || '[]');
+
+function renderTodos() {
+  todoList.innerHTML = '';
+  todos.forEach((todo, i) => {
+    const li = document.createElement('li');
+    if (todo.done) li.classList.add('done');
+    li.innerHTML = `<span>${todo.text}</span><small>✕</small>`;
+    li.querySelector('span').addEventListener('click', () => { todos[i].done = !todos[i].done; saveTodos(); });
+    li.querySelector('small').addEventListener('click', () => { todos.splice(i, 1); saveTodos(); });
+    todoList.appendChild(li);
+  });
+  updateDashboard();
+}
+
+function saveTodos() { localStorage.setItem('multitool_todos', JSON.stringify(todos)); renderTodos(); }
+addTodoBtn.addEventListener('click', () => {
+  const text = todoInput.value.trim();
+  if (!text) return;
+  todos.push({ text, done: false });
+  todoInput.value = '';
+  saveTodos();
+});
+todoInput.addEventListener('keydown', e => { if (e.key === 'Enter') addTodoBtn.click(); });
+renderTodos();
+
+// === 7. КАЛЬКУЛЯТОР ===
 const calcDisplay = document.getElementById('calcDisplay');
 const calcHistory = document.getElementById('calcHistory');
 let calcExp = '';
@@ -389,3 +326,206 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace') { calcExp = calcExp.slice(0, -1); calcDisplay.value = calcExp || '0'; }
   else if (e.key === 'Escape') { calcExp = ''; calcHistory.textContent = ''; calcDisplay.value = '0'; }
 });
+
+// === 8. СМЕНА ТЕМЫ ===
+const themes = {
+  purple: { accent: '#6c5ce7', hover: '#7d6ff0' },
+  emerald: { accent: '#00b894', hover: '#00cec9' },
+  crimson: { accent: '#ff4757', hover: '#ff6b81' },
+  amber: { accent: '#f39c12', hover: '#f1c40f' }
+};
+
+function applyTheme(name) {
+  const t = themes[name] || themes.purple;
+  document.documentElement.style.setProperty('--accent', t.accent);
+  document.documentElement.style.setProperty('--accent-hover', t.hover);
+  localStorage.setItem('multitool_theme', name);
+  document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.theme === name));
+}
+
+document.querySelectorAll('.theme-dot').forEach(dot => {
+  dot.addEventListener('click', () => applyTheme(dot.dataset.theme));
+});
+applyTheme(localStorage.getItem('multitool_theme') || 'purple');
+
+// === 9. ТЕТРИС ===
+const tCanvas = document.getElementById('tetrisCanvas');
+const tCtx = tCanvas.getContext('2d');
+const COLS = 12, ROWS = 24, BLOCK = 20;
+const SHAPES = [
+  [[1,1,1,1]],
+  [[1,1],[1,1]],
+  [[0,1,0],[1,1,1]],
+  [[1,0,0],[1,1,1]],
+  [[0,0,1],[1,1,1]],
+  [[0,1,1],[1,1,0]],
+  [[1,1,0],[0,1,1]]
+];
+const COLORS = ['#6c5ce7','#00b894','#ff4757','#f39c12','#0984e3','#e84393','#00cec9'];
+
+let board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+let curPiece = null, tScore = 0, tLines = 0, tLoop = null, tRunning = false;
+
+function newPiece() {
+  const id = Math.floor(Math.random() * SHAPES.length);
+  curPiece = { shape: SHAPES[id], color: COLORS[id], x: 4, y: 0 };
+  if (collide(curPiece.x, curPiece.y, curPiece.shape)) {
+    tRunning = false;
+    clearInterval(tLoop);
+    alert(`Игра окончена! Очки: ${tScore}`);
+  }
+}
+
+function collide(nx, ny, shape) {
+  for (let r = 0; r < shape.length; r++) {
+    for (let c = 0; c < shape[r].length; c++) {
+      if (!shape[r][c]) continue;
+      const x = nx + c, y = ny + r;
+      if (x < 0 || x >= COLS || y >= ROWS || (y >= 0 && board[y][x])) return true;
+    }
+  }
+  return false;
+}
+
+function mergePiece() {
+  curPiece.shape.forEach((row, r) => {
+    row.forEach((val, c) => {
+      if (val && curPiece.y + r >= 0) board[curPiece.y + r][curPiece.x + c] = curPiece.color;
+    });
+  });
+  for (let r = ROWS - 1; r >= 0; r--) {
+    if (board[r].every(cell => cell !== 0)) {
+      board.splice(r, 1);
+      board.unshift(Array(COLS).fill(0));
+      tLines++;
+      tScore += 100;
+      r++;
+    }
+  }
+  document.getElementById('tetrisScore').textContent = tScore;
+  document.getElementById('tetrisLines').textContent = tLines;
+}
+
+function drawTetris() {
+  tCtx.clearRect(0, 0, tCanvas.width, tCanvas.height);
+  board.forEach((row, r) => row.forEach((col, c) => {
+    if (col) { tCtx.fillStyle = col; tCtx.fillRect(c * BLOCK, r * BLOCK, BLOCK - 1, BLOCK - 1); }
+  }));
+  if (curPiece) {
+    tCtx.fillStyle = curPiece.color;
+    curPiece.shape.forEach((row, r) => row.forEach((val, c) => {
+      if (val) tCtx.fillRect((curPiece.x + c) * BLOCK, (curPiece.y + r) * BLOCK, BLOCK - 1, BLOCK - 1);
+    }));
+  }
+}
+
+function dropPiece() {
+  if (!tRunning) return;
+  if (!collide(curPiece.x, curPiece.y + 1, curPiece.shape)) {
+    curPiece.y++;
+  } else {
+    mergePiece();
+    newPiece();
+  }
+  drawTetris();
+}
+
+function rotatePiece() {
+  if (!tRunning) return;
+  const rotated = curPiece.shape[0].map((_, i) => curPiece.shape.map(row => row[i]).reverse());
+  if (!collide(curPiece.x, curPiece.y, rotated)) { curPiece.shape = rotated; drawTetris(); }
+}
+
+document.getElementById('tetrisStartBtn').addEventListener('click', () => {
+  board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+  tScore = 0; tLines = 0; tRunning = true;
+  document.getElementById('tetrisScore').textContent = '0';
+  document.getElementById('tetrisLines').textContent = '0';
+  newPiece();
+  drawTetris();
+  clearInterval(tLoop);
+  tLoop = setInterval(dropPiece, 450);
+});
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('tab-tetris').classList.contains('active') || !tRunning) return;
+  if (['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)) e.preventDefault();
+  if (e.key === 'ArrowLeft' && !collide(curPiece.x - 1, curPiece.y, curPiece.shape)) curPiece.x--;
+  if (e.key === 'ArrowRight' && !collide(curPiece.x + 1, curPiece.y, curPiece.shape)) curPiece.x++;
+  if (e.key === 'ArrowDown') dropPiece();
+  if (e.key === 'ArrowUp') rotatePiece();
+  drawTetris();
+});
+
+document.getElementById('tLeft').addEventListener('click', () => { if (tRunning && !collide(curPiece.x - 1, curPiece.y, curPiece.shape)) { curPiece.x--; drawTetris(); } });
+document.getElementById('tRight').addEventListener('click', () => { if (tRunning && !collide(curPiece.x + 1, curPiece.y, curPiece.shape)) { curPiece.x++; drawTetris(); } });
+document.getElementById('tRotate').addEventListener('click', rotatePiece);
+document.getElementById('tDown').addEventListener('click', dropPiece);
+
+// === 10. ЛОКАЛЬНЫЙ АНАЛИЗАТОР ФАЙЛОВ (SHA-256) ===
+const secInput = document.getElementById('secFileInput');
+const secDrop = document.getElementById('secDropZone');
+const dangerExts = ['.exe','.bat','.cmd','.scr','.vbs','.js','.jar','.ps1','.msi','.apk'];
+
+async function analyzeFile(file) {
+  if (!file) return;
+  const box = document.getElementById('secResultBox');
+  const riskEl = document.getElementById('secRiskBadge');
+  const hashEl = document.getElementById('secHashValue');
+
+  box.style.display = 'block';
+  document.getElementById('secFileName').textContent = `📄 ${file.name} (${(file.size / 1024).toFixed(1)} КБ)`;
+  hashEl.textContent = 'Вычисляем SHA-256...';
+
+  const lower = file.name.toLowerCase();
+  const isExec = dangerExts.some(ext => lower.endsWith(ext));
+  const doubleExt = /\.[a-z0-9]{2,4}\.(exe|bat|cmd|scr|vbs|js)$/i.test(lower);
+
+  if (doubleExt) {
+    riskEl.textContent = '🚨 ВЫСОКИЙ РИСК: Обнаружено двойное расширение (маскировка исполняемого файла)!';
+    riskEl.style.color = '#ff4757';
+  } else if (isExec) {
+    riskEl.textContent = '⚠️ ВНИМАНИЕ: Исполняемый файл. Запускай только если доверяешь источнику.';
+    riskEl.style.color = '#f39c12';
+  } else {
+    riskEl.textContent = '✅ Базовая проверка пройдена: стандартный безопасный тип файла.';
+    riskEl.style.color = '#2ed573';
+  }
+
+  const buffer = await file.arrayBuffer();
+  const hashBuf = await crypto.subtle.digest('SHA-256', buffer);
+  const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  hashEl.textContent = hashHex;
+}
+
+secInput.addEventListener('change', e => analyzeFile(e.target.files[0]));
+secDrop.addEventListener('dragover', e => { e.preventDefault(); secDrop.classList.add('dragover'); });
+secDrop.addEventListener('dragleave', () => secDrop.classList.remove('dragover'));
+secDrop.addEventListener('drop', e => { e.preventDefault(); secDrop.classList.remove('dragover'); analyzeFile(e.dataTransfer.files[0]); });
+
+document.getElementById('copyHashBtn').addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById('secHashValue').textContent);
+  alert('SHA-256 хэш скопирован!');
+});
+
+// === 11. ГЛАВНАЯ СТРАНИЦА (DASHBOARD) ===
+function updateDashboard() {
+  const now = new Date();
+  const dashTime = document.getElementById('dashTime');
+  const dashDate = document.getElementById('dashDate');
+  if (dashTime) {
+    dashTime.textContent = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Kiev', hour: '2-digit', minute: '2-digit' }).format(now);
+    dashDate.textContent = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Kiev', day: 'numeric', month: 'long' }).format(now);
+  }
+  const dashTodos = document.getElementById('dashTodos');
+  if (dashTodos) {
+    const activeCount = todos.filter(t => !t.done).length;
+    dashTodos.textContent = `Активных задач: ${activeCount}`;
+  }
+  const dashTrack = document.getElementById('dashTrack');
+  if (dashTrack && currentTrackIndex >= 0 && tracks[currentTrackIndex]) {
+    dashTrack.textContent = `Сейчас: ${tracks[currentTrackIndex].name}`;
+  }
+}
+setInterval(updateDashboard, 1000);
+updateDashboard();

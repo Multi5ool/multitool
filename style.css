@@ -521,3 +521,59 @@ input[type="range"] {
 .calc-btn.op { color: #a29bfe; }
 .calc-btn.eq { background: var(--accent); border-color: var(--accent); color: #fff; }
 .calc-btn.zero { grid-column: span 2; }
+/* === ОБНОВЛЕНИЕ v1.2: ТЕМЫ, ТЕТРИС И БЕЗОПАСНОСТЬ === */
+.theme-picker { display: flex; gap: 10px; }
+.theme-dot {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: 0.2s;
+}
+.theme-dot.active { border-color: #fff; transform: scale(1.15); }
+
+.tetris-layout {
+  display: flex; gap: 24px; justify-content: center; align-items: flex-start; flex-wrap: wrap;
+}
+#tetrisCanvas {
+  background: var(--bg-dark); border: 2px solid var(--border); border-radius: 12px; display: block;
+}
+.tetris-side { display: flex; flex-direction: column; gap: 12px; min-width: 190px; }
+.tetris-mobile-ctrls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+/* === RELEASE v2.0: ГЛАВНАЯ СТРАНИЦА (DASHBOARD) === */
+.hero-banner {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 18px;
+  padding: 26px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.hero-banner h2 { font-size: 24px; margin-bottom: 6px; }
+.hero-banner p { color: var(--text-muted); font-size: 14px; }
+.hero-clock { text-align: right; }
+.hero-clock span { display: block; font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+.hero-clock small { color: var(--text-muted); font-size: 13px; }
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.dash-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.dash-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  background: var(--bg-card);
+}
+.dash-icon { font-size: 28px; display: block; margin-bottom: 10px; }
+.dash-card h4 { font-size: 16px; margin-bottom: 4px; }
+.dash-card p { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
