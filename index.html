@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MultiTool v1.0</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Боковая панель навигации -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <div>
+          <h1>MultiTool</h1>
+          <span class="version-badge">v1.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="player">🎵 Аудиоплеер</button>
+        <button class="nav-btn" data-tab="notes">📝 Блокнот</button>
+            <button class="nav-btn" data-tab="clock">🌍 Часы и Пояса</button>
+        <button class="nav-btn" data-tab="timers">⏱️ Таймер и Секундомер</button>
+        <button class="nav-btn" data-tab="todos">✅ Задачи</button>
+        <button class="nav-btn" data-tab="calc">🧮 Калькулятор</button>
+      </nav>
+      <div class="sidebar-footer">
+        <p>Готово к обновлениям</p>
+      </div>
+    </aside>
+
+    <!-- Основная рабочая область -->
+    <main class="main-content">
+      <!-- ВКЛАДКА 1: АУДИОПЛЕЕР -->
+      <section id="tab-player" class="tab-section active">
+        <header class="section-header">
+          <h2>Аудиоплеер & Speed Control</h2>
+          <label class="upload-btn">
+            + Добавить треки
+            <input type="file" id="audioInput" accept="audio/*" multiple hidden>
+          </label>
+        </header>
+
+        <div class="player-card" id="dropZone">
+          <div class="now-playing">
+            <div class="track-art">🎧</div>
+            <div class="track-info">
+              <h3 id="trackTitle">Трек не выбран</h3>
+              <p id="trackStatus">Загрузи аудиофайлы или перетащи их сюда</p>
+            </div>
+          </div>
+
+          <div class="progress-container">
+            <span id="currentTime">0:00</span>
+            <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1">
+            <span id="duration">0:00</span>
+          </div>
+
+          <div class="controls-row">
+            <div class="playback-btns">
+              <button id="prevBtn" class="ctrl-btn" title="Предыдущий">⏮</button>
+              <button id="playPauseBtn" class="ctrl-btn primary" title="Старт / Пауза">▶</button>
+              <button id="nextBtn" class="ctrl-btn" title="Следующий">⏭</button>
+            </div>
+
+            <div class="volume-control">
+              <span>🔊</span>
+              <input type="range" id="volumeBar" min="0" max="1" step="0.01" value="0.8">
+            </div>
+          </div>
+
+          <!-- Блок управления скоростью -->
+          <div class="speed-panel">
+            <div class="speed-header">
+              <span>Скорость воспроизведения: <strong id="speedValue">1.00x</strong></span>
+              <label class="toggle-label">
+                <input type="checkbox" id="nightcoreToggle">
+                <span>Режим Nightcore (менять тон голоса)</span>
+              </label>
+            </div>
+
+            <input type="range" id="speedSlider" min="0.25" max="4" step="0.05" value="1">
+
+            <div class="speed-presets">
+              <button class="preset-btn" data-speed="0.5">0.5x</button>
+              <button class="preset-btn active" data-speed="1">1x</button>
+              <button class="preset-btn" data-speed="1.5">1.5x</button>
+              <button class="preset-btn" data-speed="2">2x</button>
+              <button class="preset-btn" data-speed="3">3x</button>
+              <button class="preset-btn" data-speed="4">4x</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="playlist-box">
+          <h4>Плейлист (<span id="playlistCount">0</span>)</h4>
+          <ul id="playlist" class="playlist"></ul>
+        </div>
+
+        <audio id="audioPlayer"></audio>
+      </section>
+
+      <!-- ВКЛАДКА 2: БЛОКНОТ -->
+      <section id="tab-notes" class="tab-section">
+        <header class="section-header">
+          <h2>Блокнот (Автосохранение)</h2>
+          <div class="header-actions">
+            <button id="downloadNoteBtn" class="action-btn">💾 Скачать .txt</button>
+            <button id="clearNoteBtn" class="action-btn danger">🗑️ Очистить</button>
+          </div>
+        </header>
+
+        <textarea id="notepadArea" placeholder="Пиши сюда любые заметки, идеи для обновлений или конспекты — всё сохраняется автоматически..."></textarea>
+
+        <div class="note-stats">
+          <span id="charCount">Символов: 0</span>
+          <span id="wordCount">Слов: 0</span>
+          <span class="saved-badge">✓ Сохранено локально</span>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: ЗАДАЧИ И ТАЙМЕР -->
+            <!-- ВКЛАДКА 3: ЧАСЫ И ПОЯСА -->
+      <section id="tab-clock" class="tab-section">
+        <header class="section-header">
+          <h2>Точное время и часовые пояса</h2>
+        </header>
+        <div class="main-clock-card">
+          <span class="clock-region">🇺🇦 Украина (Киев / Одесса)</span>
+          <div class="big-time" id="uaTime">--:--:--</div>
+          <div class="big-date" id="uaDate">Загрузка даты...</div>
+        </div>
+        <div class="world-clocks-grid">
+          <div class="world-card">
+            <span class="city-name">🇵🇱 Варшава / 🇩🇪 Берлин</span>
+            <div class="city-time" id="time-eu">--:--:--</div>
+          </div>
+          <div class="world-card">
+            <span class="city-name">🇬🇧 Лондон</span>
+            <div class="city-time" id="time-uk">--:--:--</div>
+          </div>
+          <div class="world-card">
+            <span class="city-name">🇺🇸 Нью-Йорк</span>
+            <div class="city-time" id="time-us">--:--:--</div>
+          </div>
+          <div class="world-card">
+            <span class="city-name">🇯🇵 Токио</span>
+            <div class="city-time" id="time-jp">--:--:--</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 4: ТАЙМЕР И СЕКУНДОМЕР -->
+      <section id="tab-timers" class="tab-section">
+        <header class="section-header">
+          <h2>Таймер и Секундомер</h2>
+        </header>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <h3>⏳ Таймер</h3>
+            <div class="stopwatch-display" id="timerDisplay">05:00</div>
+            <div class="speed-presets" style="margin-bottom: 14px;">
+              <button class="preset-btn timer-preset" data-min="1">1 мин</button>
+              <button class="preset-btn timer-preset" data-min="5">5 мин</button>
+              <button class="preset-btn timer-preset" data-min="15">15 мин</button>
+              <button class="preset-btn timer-preset" data-min="25">25 мин</button>
+            </div>
+            <div class="stopwatch-btns">
+              <button id="tmStartBtn" class="action-btn primary">Старт</button>
+              <button id="tmResetBtn" class="action-btn">Сброс</button>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <h3>⏱️ Секундомер</h3>
+            <div class="stopwatch-display" id="stopwatchDisplay">00:00.0</div>
+            <div class="stopwatch-btns">
+              <button id="swStartBtn" class="action-btn primary">Старт</button>
+              <button id="swResetBtn" class="action-btn">Сброс</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 5: ЗАДАЧИ -->
+      <section id="tab-todos" class="tab-section">
+        <header class="section-header">
+          <h2>Список задач</h2>
+        </header>
+        <div class="tool-card">
+          <div class="todo-input-row">
+            <input type="text" id="todoInput" placeholder="Новая задача...">
+            <button id="addTodoBtn" class="action-btn primary">+</button>
+          </div>
+          <ul id="todoList" class="todo-list"></ul>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 6: КАЛЬКУЛЯТОР -->
+      <section id="tab-calc" class="tab-section">
+        <header class="section-header">
+          <h2>Калькулятор</h2>
+        </header>
+        <div class="calc-wrapper">
+          <div class="calc-screen">
+            <div class="calc-history" id="calcHistory"></div>
+            <input type="text" id="calcDisplay" value="0" readonly>
+          </div>
+          <div class="calc-keys">
+            <button class="calc-btn op" data-action="clear">C</button>
+            <button class="calc-btn op" data-action="back">⌫</button>
+            <button class="calc-btn op" data-val="%">%</button>
+            <button class="calc-btn op" data-val="/">÷</button>
+            <button class="calc-btn" data-val="7">7</button>
+            <button class="calc-btn" data-val="8">8</button>
+            <button class="calc-btn" data-val="9">9</button>
+            <button class="calc-btn op" data-val="*">×</button>
+            <button class="calc-btn" data-val="4">4</button>
+            <button class="calc-btn" data-val="5">5</button>
+            <button class="calc-btn" data-val="6">6</button>
+            <button class="calc-btn op" data-val="-">−</button>
+            <button class="calc-btn" data-val="1">1</button>
+            <button class="calc-btn" data-val="2">2</button>
+            <button class="calc-btn" data-val="3">3</button>
+            <button class="calc-btn op" data-val="+">+</button>
+            <button class="calc-btn zero" data-val="0">0</button>
+            <button class="calc-btn" data-val=".">.</button>
+            <button class="calc-btn eq" data-action="equals">=</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
